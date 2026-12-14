@@ -7,8 +7,6 @@ An end-to-end platform that takes a bare AWS account to a running, monitored, Gi
 - **Argo CD** (app-of-apps) deploys everything else from this repository: Traefik ingress, metrics-server, Prometheus/Grafana and the sample app in `dev` and `prod`.
 - **GitHub Actions** tests the app, builds and scans the image, pushes it to GHCR and commits the new tag to Git. Argo CD then rolls it out.
 
-The scope matches what a DevOps engineer with about two years of experience runs at work. It uses real tools wired together the way teams use them, and it fits a small budget.
-
 ---
 
 ## Architecture
@@ -200,16 +198,3 @@ make destroy
 | Argo CD app `OutOfSync` forever | Look at the diff in the UI. Fields that controllers mutate may need `ignoreDifferences`. |
 | `kube-prometheus-stack` sync error about annotation size | `ServerSideApply=true` must be set. It already is in `monitoring.yaml`. |
 | HPA shows `<unknown>` | metrics-server isn't ready: `kubectl top nodes`. |
-
----
-
-## Resume bullets
-
-Pick 3 or 4 of these and adjust the numbers to what you actually measured.
-
-- Built an end-to-end **GitOps platform on AWS** using **Terraform**, **Ansible**, **kubeadm** and **Argo CD**. It takes an empty account to a monitored 3-node Kubernetes cluster in about 15 minutes with one command (`make up`).
-- Wrote modular **Terraform** (VPC, multi-AZ subnets, security groups, EC2) with **S3 remote state and DynamoDB locking**. Terraform renders the Ansible inventory, so there is no manual hand-off between provisioning and configuration.
-- Wrote idempotent **Ansible roles** to harden Ubuntu 24.04 (SSH key-only, fail2ban, sysctl, unattended upgrades) and bootstrap Kubernetes (containerd, kubeadm, Calico). Added a **rolling OS-patching playbook** that drains and uncordons nodes one at a time with zero app downtime.
-- Implemented the **Argo CD app-of-apps** pattern with AppProjects. Dev auto-syncs with self-heal and prune, and prod is promoted by PR and synced manually.
-- Built a **GitHub Actions** pipeline that runs tests, builds a multi-stage non-root image, **scans it with Trivy**, pushes to GHCR and commits the image tag to Git. Deployments are fully traceable and can be rolled back with `git revert`.
-- Packaged the service as a **Helm chart** with readiness and liveness probes, an **HPA**, a PodDisruptionBudget, topology spread and a restricted securityContext. It is monitored with **Prometheus and Grafana** through a ServiceMonitor.
