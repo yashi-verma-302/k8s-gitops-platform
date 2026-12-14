@@ -176,7 +176,7 @@ make destroy
 
 ---
 
-## Design decisions (and the trade-offs, for interviews)
+## Design decisions and trade-offs
 
 | Decision | Why | What I would change in production |
 |---|---|---|
@@ -213,14 +213,3 @@ Pick 3 or 4 of these and adjust the numbers to what you actually measured.
 - Implemented the **Argo CD app-of-apps** pattern with AppProjects. Dev auto-syncs with self-heal and prune, and prod is promoted by PR and synced manually.
 - Built a **GitHub Actions** pipeline that runs tests, builds a multi-stage non-root image, **scans it with Trivy**, pushes to GHCR and commits the image tag to Git. Deployments are fully traceable and can be rolled back with `git revert`.
 - Packaged the service as a **Helm chart** with readiness and liveness probes, an **HPA**, a PodDisruptionBudget, topology spread and a restricted securityContext. It is monitored with **Prometheus and Grafana** through a ServiceMonitor.
-
----
-
-## Interview talking points
-
-- **What happens if someone edits a Deployment with kubectl?** Argo CD's `selfHeal` reverts it to the state in Git within about 3 minutes.
-- **How do you roll back?** Run `git revert` on the tag-bump commit, and Argo CD syncs the previous image. In an emergency, use History and Rollback in Argo CD.
-- **Why `source_dest_check = false`?** Pod traffic leaves a node with pod IPs, not the node IP, and AWS drops that by default.
-- **Why hold the kube packages?** So that `apt upgrade` or unattended-upgrades never bumps kubelet by accident. Kubernetes upgrades are a deliberate `kubeadm upgrade` procedure.
-- **How is Terraform state protected?** Through versioned, encrypted S3 with a public access block, and DynamoDB locking so two applies can't run at once.
-- **What would you add next?** See the right-hand column of the design decisions table: EKS or HA masters, private subnets, External Secrets, Argo Rollouts, and alerting to Slack.
