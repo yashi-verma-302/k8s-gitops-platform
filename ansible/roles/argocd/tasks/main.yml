@@ -1,0 +1,37 @@
+---
+- name: Create argocd namespace
+  ansible.builtin.command: >
+    kubectl --kubeconfig /etc/kubernetes/admin.conf create namespace argocd
+  register: argocd_ns
+  failed_when: argocd_ns.rc != 0 and 'AlreadyExists' not in argocd_ns.stderr
+  changed_when: argocd_ns.rc == 0
+
+- name: Install Argo CD {{ argocd_version }}
+  ansible.builtin.command: >
+    kubectl --kubeconfig /etc/kubernetes/admin.conf apply -n argocd --server-side --force-conflicts
+    -f https://raw.githubusercontent.com/argoproj/argo-cd/{{ argocd_version }}/manifests/install.yaml
+  changed_when: true
+
+- name: Wait for Argo CD server
+  ansible.builtin.command: >
+    kubectl --kubeconfig /etc/kubernetes/admin.conf -n argocd rollout status
+    deploy/argocd-server --timeout=600s
+  changed_when: false
+
+- name: Render root (app-of-apps) Application
+  ansible.builtin.template:
+    src: root-app.yaml.j2
+    dest: /tmp/root-app.yaml
+    mode: "0644"
+
+- name: Apply root Application - Argo CD manages everything from here
+  ansible.builtin.command: >
+    kubectl --kubeconfig /etc/kubernetes/admin.conf apply -f /tmp/root-app.yaml
+  changed_when: true
+
+- name: How to log in
+  ansible.builtin.debug:
+    msg: >-
+      Argo CD is up. Run: kubectl -n argocd port-forward svc/argocd-server 8080:443
+      then open https://localhost:8080 (user: admin). Get the password with:
+      kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d

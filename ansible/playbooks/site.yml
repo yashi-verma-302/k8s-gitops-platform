@@ -1,0 +1,32 @@
+---
+# Full cluster build: Linux baseline -> container runtime -> kubeadm -> Argo CD
+- name: Linux baseline and hardening
+  hosts: k8s_cluster
+  become: true
+  roles:
+    - common
+
+- name: Container runtime and Kubernetes packages
+  hosts: k8s_cluster
+  become: true
+  roles:
+    - containerd
+    - k8s_common
+
+- name: Initialise control plane
+  hosts: master
+  become: true
+  roles:
+    - k8s_master
+
+- name: Join worker nodes
+  hosts: workers
+  become: true
+  roles:
+    - k8s_worker
+
+- name: Bootstrap GitOps (Argo CD + root app)
+  hosts: master
+  become: true
+  roles:
+    - argocd

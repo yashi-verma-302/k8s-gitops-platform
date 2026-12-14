@@ -1,0 +1,29 @@
+---
+# Kubernetes
+k8s_version: "1.36"              # minor version; pkgs.k8s.io repo channel
+pod_network_cidr: "192.168.0.0/16"
+calico_version: "v3.33.1"
+
+# Argo CD
+argocd_version: "v3.6.6"
+gitops_repo_url: "https://github.com/yashi-verma-302/k8s-gitops-platform.git"
+gitops_repo_revision: "main"
+
+# Linux baseline
+timezone: "Asia/Kolkata"
+admin_users:
+  - name: devops
+    ssh_key_file: "~/.ssh/k8s-gitops.pub"
+base_packages:
+  - curl
+  - vim
+  - htop
+  - jq
+  - git
+  - unzip
+  - chrony
+  - fail2ban
+  - unattended-upgrades
+  - apt-transport-https
+  - ca-certificates
+  - gnupg

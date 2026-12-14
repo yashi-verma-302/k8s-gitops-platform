@@ -1,0 +1,28 @@
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: InitConfiguration
+localAPIEndpoint:
+  advertiseAddress: {{ private_ip }}
+nodeRegistration:
+  name: {{ inventory_hostname }}
+  kubeletExtraArgs:
+    - name: node-ip
+      value: "{{ private_ip }}"
+---
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: ClusterConfiguration
+kubernetesVersion: stable-{{ k8s_version }}
+clusterName: k8s-gitops
+controlPlaneEndpoint: "{{ private_ip }}:6443"
+apiServer:
+  certSANs:
+    - "{{ ansible_host }}"
+    - "{{ private_ip }}"
+    - "{{ inventory_hostname }}"
+networking:
+  podSubnet: {{ pod_network_cidr }}
+  serviceSubnet: 10.96.0.0/12
+---
+apiVersion: kubelet.config.k8s.io/v1beta1
+kind: KubeletConfiguration
+cgroupDriver: systemd
+serverTLSBootstrap: false

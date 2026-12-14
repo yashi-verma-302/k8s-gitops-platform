@@ -1,0 +1,9 @@
+env: dev
+replicaCount: 1
+image:
+  tag: "latest"
+ingress:
+  host: dev.inventory.local
+autoscaling:
+  minReplicas: 1
+  maxReplicas: 3

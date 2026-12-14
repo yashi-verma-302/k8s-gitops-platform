@@ -1,0 +1,23 @@
+# AppProject: limits what the app team can deploy and where.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: apps
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+spec:
+  description: Application workloads (dev + prod)
+  sourceRepos:
+    - https://github.com/yashi-verma-302/k8s-gitops-platform.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: inventory-dev
+    - server: https://kubernetes.default.svc
+      namespace: inventory-prod
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: "*"
+      kind: "*"

@@ -1,0 +1,18 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+crash.log
+.terraform.lock.hcl.bak
+
+# Ansible / cluster access
+ansible/inventory/hosts.ini
+kubeconfig
+*.retry
+
+# Python
+__pycache__/
+.pytest_cache/
+.venv/

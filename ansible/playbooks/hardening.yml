@@ -1,0 +1,7 @@
+---
+# Re-run only the Linux baseline (safe to run any time, idempotent)
+- name: Linux baseline and hardening
+  hosts: k8s_cluster
+  become: true
+  roles:
+    - common

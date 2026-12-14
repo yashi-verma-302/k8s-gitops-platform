@@ -1,0 +1,41 @@
+name: iac-lint
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths-ignore: ["helm/demo-app/values-dev.yaml"]
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+      - run: terraform fmt -check -recursive terraform
+      - name: terraform validate (dev)
+        working-directory: terraform/envs/dev
+        run: |
+          terraform init -backend=false
+          terraform validate
+
+  ansible:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install ansible ansible-lint
+      - working-directory: ansible
+        run: |
+          ansible-galaxy collection install -r requirements.yml
+          ansible-lint playbooks/
+
+  helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: azure/setup-helm@v5
+      - run: helm lint helm/demo-app -f helm/demo-app/values-dev.yaml
+      - run: helm lint helm/demo-app -f helm/demo-app/values-prod.yaml

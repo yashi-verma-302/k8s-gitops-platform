@@ -1,0 +1,11 @@
+env: prod
+replicaCount: 3
+image:
+  tag: "latest"   # promoted manually via PR after testing in dev
+ingress:
+  host: inventory.local
+autoscaling:
+  minReplicas: 3
+  maxReplicas: 6
+podDisruptionBudget:
+  minAvailable: 2

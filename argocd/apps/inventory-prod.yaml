@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: inventory-prod
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: apps
+  source:
+    repoURL: https://github.com/yashi-verma-302/k8s-gitops-platform.git
+    targetRevision: main
+    path: helm/demo-app
+    helm:
+      releaseName: inventory-api
+      valueFiles:
+        - values.yaml
+        - values-prod.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: inventory-prod
+  syncPolicy:
+    # prod syncs manually: review the diff in Argo CD, then click Sync
+    syncOptions:
+      - CreateNamespace=true
