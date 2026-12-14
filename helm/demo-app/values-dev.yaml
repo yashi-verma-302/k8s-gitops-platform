@@ -1,7 +1,7 @@
 env: dev
 replicaCount: 1
 image:
-  tag: "latest"
+  tag: "sha-17a3f03"
 ingress:
   host: dev.inventory.local
 autoscaling:
